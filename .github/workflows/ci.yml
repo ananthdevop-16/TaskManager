@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: taskmanager-ci-${{ github.ref }}
@@ -83,6 +82,10 @@ jobs:
     name: PR Validation
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
+
+    permissions:
+      contents: read
+      pull-requests: read
 
     steps:
       - name: Validate PR Title
