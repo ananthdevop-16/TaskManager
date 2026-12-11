@@ -2,8 +2,16 @@ package com.TaskManagement.TaskManager.DTO;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 // Used only by PATCH /api/tasks/{id}/status
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class TaskStatusUpdateDTO {
 
     @NotBlank(message = "Status is required")
@@ -12,18 +20,4 @@ public class TaskStatusUpdateDTO {
             message = "Status must be one of: PENDING, IN_PROGRESS, COMPLETED")
     private String status;
 
-    public TaskStatusUpdateDTO() {
-    }
-
-    public TaskStatusUpdateDTO(String status) {
-        this.status = status;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
 }

@@ -28,6 +28,11 @@ public class UserService {
     }
 
     // Get All Users
+    /**
+     * Retrieves all users from the database.
+     *
+     * @return a list of UserResponseDTO containing the details of all users.
+     */
     public List<UserResponseDTO> getAllUsers() {
 
         List<UserResponseDTO>userDetail=userRepository.findAll().stream()
@@ -54,6 +59,13 @@ public class UserService {
     }
 
     // To Add a User
+    /**
+     * Creates a new user after checking whether the email already exists.
+     *
+     * @param request the user details provided for registration
+     * @return UserResponseDTO containing the newly created user's details
+     * @throws EmailAlreadyExistsException if the email is already registered
+     */
     public UserResponseDTO createUser(UserRequestDTO request) {
         String email = request.getEmail().trim().toLowerCase();
 
@@ -75,6 +87,14 @@ public class UserService {
     }
 
     // To Update User
+    /**
+     * Updates the details of an existing user.
+     *
+     * @param userId the ID of the user to be updated
+     * @param request the updated user details
+     * @return UserResponseDTO containing the updated user's details
+     * @throws UserNotFoundException if no user exists with the given ID
+     */
     public UserResponseDTO updateUser(Integer userId, UserUpdateDTO request) {
 
         User user=userRepository.findById(userId)

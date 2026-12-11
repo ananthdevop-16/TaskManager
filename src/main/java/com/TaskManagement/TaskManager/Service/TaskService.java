@@ -10,6 +10,8 @@ import com.TaskManagement.TaskManager.Exceptions.UserNotFoundException;
 import com.TaskManagement.TaskManager.Exceptions.InvalidTaskStatusException;
 import com.TaskManagement.TaskManager.Exceptions.TaskNotFoundException;
 
+import com.TaskManagement.TaskManager.Model.TaskPriority;
+import com.TaskManagement.TaskManager.Model.TaskStatus;
 import com.TaskManagement.TaskManager.Model.User;
 import com.TaskManagement.TaskManager.Repository.TaskRepository;
 import com.TaskManagement.TaskManager.Repository.UserRepository;
@@ -40,6 +42,13 @@ public class TaskService {
     }
 
     // To Add a Task
+    /**
+     * Creates a new task and assigns it to an existing user.
+     *
+     * @param request the task details provided for creation
+     * @return TaskResponseDTO containing the newly created task details
+     * @throws UserNotFoundException if the specified user does not exist
+     */
     public TaskResponseDTO createTask(TaskRequestDTO request) {
         // Check the task owner must exist or not
         User user = findUserById(request.getUserId());
@@ -47,15 +56,24 @@ public class TaskService {
         Task task = new Task();
         task.setTitle(request.getTitle().trim());
         task.setDescription(request.getDescription());
-        task.setStatus(request.getStatus());
-        task.setPriority(request.getPriority());
+        task.setStatus(TaskStatus.fromString(request.getStatus()));
+        task.setPriority(TaskPriority.fromString(request.getPriority()));
         task.setDueDate(request.getDueDate());
         task.setUser(user);
 
         Task savedTask = taskRepository.save(task);
         return toResponseDTO(savedTask);
     }
+
     // To Update a Task
+    /**
+     * Updates the details of an existing task.
+     *
+     * @param taskId the ID of the task to be updated
+     * @param request the updated task details
+     * @return TaskResponseDTO containing the updated task details
+     * @throws TaskNotFoundException if no task exists with the given ID
+     */
     public TaskResponseDTO updateTask(Integer taskId, TaskUpdateDTO request) {
         Task task = findTaskById(taskId);
 
@@ -67,10 +85,10 @@ public class TaskService {
             task.setDescription(request.getDescription());
         }
         if (request.getStatus() != null) {
-            changeStatus(task, request.getStatus());
+            changeStatus(task, TaskStatus.fromString(request.getStatus()));
         }
         if (request.getPriority() != null) {
-            task.setPriority(request.getPriority());
+            task.setPriority(TaskPriority.fromString(request.getPriority()));
         }
         if (request.getDueDate() != null) {
             task.setDueDate(request.getDueDate());
@@ -92,34 +110,23 @@ public class TaskService {
     //Get Tasks By Status
     public List<TaskResponseDTO> getTasksByStatus(String status) {
 
-        if(!checkValidStatus(status)){
-            throw new InvalidTaskStatusException("Invalid status '" + status + "'. Allowed values: PENDING, IN_PROGRESS, COMPLETED");
-        }
+        TaskStatus taskStatus = TaskStatus.fromString(status);
+        return toResponseList(taskRepository.findByStatus(taskStatus));
 
-        return toResponseList(taskRepository.findByStatus(status));
     }
 
-    private boolean checkValidStatus(String status) {
-        if(status==null || status.isBlank()){
-            throw new InvalidTaskStatusException("Status must not be empty. Allowed values: PENDING, IN_PROGRESS, COMPLETED");
-        }
-
-        status=status.trim().toUpperCase();
-
-        return status.equals("PENDING") || status.equals("IN_PROGRESS") || status.equals("COMPLETED");
-    }
 
     // Get Overdue Tasks: dueDate is before today AND status is not COMPLETED
     public List<TaskResponseDTO> getOverdueTasks() {
         List<Task> tasks = taskRepository
-                .findByDueDateBeforeAndStatusNot(LocalDate.now(), "COMPLETED");
+                .findByDueDateBeforeAndStatusNot(LocalDate.now(), TaskStatus.fromString("COMPLETED"));
         return toResponseList(tasks);
     }
 
     // Update Task Status
     public TaskResponseDTO updateTaskStatus(Integer taskId, TaskStatusUpdateDTO request) {
         Task task = findTaskById(taskId);
-        changeStatus(task, request.getStatus());
+        changeStatus(task, TaskStatus.fromString(request.getStatus()));
         Task updatedTask = taskRepository.save(task);
         return toResponseDTO(updatedTask);
     }
@@ -136,21 +143,8 @@ public class TaskService {
     // Get Tasks By Priority
     public List<TaskResponseDTO> getTasksByPriority(String priority) {
 
-        if(!checkValidPriority(priority)){
-            throw new InvalidTaskPriorityException("Invalid priority '" + priority + "'. Allowed values: LOW, MEDIUM, HIGH");
-        }
-
-        return toResponseList(taskRepository.findByPriority(priority));
-    }
-
-    private boolean checkValidPriority(String priority) {
-        if(priority==null || priority.isBlank()){
-            throw new InvalidTaskPriorityException("Priority must not be empty. Allowed values: LOW, MEDIUM, HIGH");
-        }
-
-        priority=priority.trim().toUpperCase();
-
-        return priority.equals("LOW") || priority.equals("MEDIUM") || priority.equals("HIGH");
+        TaskPriority taskPriority = TaskPriority.fromString(priority);
+        return toResponseList(taskRepository.findByPriority(taskPriority));
     }
 
     // To Search Tasks By Title
@@ -171,8 +165,8 @@ public class TaskService {
 
 
     //A COMPLETED task cannot be re-opened.
-    private void changeStatus(Task task, String newStatus) {
-        if (task.getStatus().equals("COMPLETED") && !(newStatus.equals("COMPLETED"))) {
+    private void changeStatus(Task task, TaskStatus newStatus) {
+        if (task.getStatus() == TaskStatus.COMPLETED && newStatus != TaskStatus.COMPLETED) {
             throw new InvalidTaskStatusException(
                     "A COMPLETED task cannot be changed back to " + newStatus);
         }
@@ -190,8 +184,8 @@ public class TaskService {
                 task.getTaskId(),
                 task.getTitle(),
                 task.getDescription(),
-                task.getStatus(),
-                task.getPriority(),
+                task.getStatus().name(),
+                task.getPriority().name(),
                 task.getDueDate(),
                 task.getUser().getUserId(),
                 task.getUser().getUsername());

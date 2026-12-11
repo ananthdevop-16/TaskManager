@@ -3,18 +3,20 @@ package com.TaskManagement.TaskManager.DTO;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+
 import java.time.LocalDateTime;
 import java.util.Map;
 
 // The single, common shape of every error returned by the API.
 // NON_NULL: "validationErrors" only appears in the JSON when it has a value.No null valuesare showed
 @JsonInclude(JsonInclude.Include.NON_NULL)
+
 public class ErrorResponse {
 
     private LocalDateTime timestamp;
     private int status;
     private String error;
-    private String message;
+    private String message; 
     private Map<String, String> validationErrors;
 
     public ErrorResponse() {
