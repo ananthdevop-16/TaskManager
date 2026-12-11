@@ -43,3 +43,9 @@ logs/
 ### Local secrets ###
 .env
 application-local.properties
+
+target/
+.idea/
+*.iml
+.env
+*.log
