@@ -3,13 +3,13 @@ name: TaskManager CI
 on:
   push:
     branches:
-      - main
+      - master
       - "feature/**"
       - "fix/**"
 
   pull_request:
     branches:
-      - main
+      - master
 
   workflow_dispatch:
 
