@@ -46,6 +46,7 @@ jobs:
           ./mvnw --batch-mode clean verify
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.projectKey=ananthdevop-16_TaskManager
+          -Dsonar.qualitygate.wait=true
         env:
           SPRING_PROFILES_ACTIVE: test
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
